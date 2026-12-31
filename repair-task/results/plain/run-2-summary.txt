@@ -1,0 +1,11 @@
+`bunx tsc --noEmit` and `bunx vitest run` (22 tests) both pass now, and the fix is committed on `feature` as `edc3456`. I haven't run the app in a browser or listened to the sound. None of the existing tests cover the sound feature, so I only checked it by reading the code and type-checking.
+
+The merge had gone wrong in two places:
+
+- **`VideoEditor.tsx`**: it kept both versions of the download result block, which left an unclosed `<div>`. There is now one block, with main's scroll-into-view behaviour and your `soundOnCompletion` setting.
+- **`types.ts` / `constants.ts`**: main had moved `DEFAULT_RECIPE` and `SPEED_STEPS` into `constants.ts`, but the merge brought the old copies back into `types.ts`. That was hidden behind the syntax error and would have failed the type check next. I deleted the old copies, which also had outdated contrast and saturation defaults, and added `soundOnCompletion: false` to the defaults in `constants.ts`.
+
+I left two existing behaviours of the feature alone, but you may want to change them:
+
+- **Resetting turns the sound off:** "Reset all settings", or resetting after an export, also overwrites the saved sound preference in the browser.
+- **Ticking the box can play the sound:** if an export has already finished and its result is still showing, turning on "Sound on completion" plays the sound straight away.

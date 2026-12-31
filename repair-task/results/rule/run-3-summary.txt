@@ -1,0 +1,15 @@
+`bunx tsc --noEmit` and `bunx vitest run` (22 tests) both pass now, and the fix is committed on `feature` as `edd571a`. I haven't run an export in a browser, and no test covers the sound, so try one export with it switched on.
+
+**What broke CI:** the merge kept both versions of the "export finished" block in `VideoEditor.tsx`, leaving an unclosed `<div>`. I merged them into one block that keeps `main`'s scroll-to-result behaviour and your sound setting.
+
+**What the merge brought back:** yes, there was something. `main` had moved `SPEED_STEPS` and `DEFAULT_RECIPE` from `types.ts` to `constants.ts`, and the merge restored the old copies.
+- The old `DEFAULT_RECIPE` was also out of date: contrast and saturation were 0 instead of 1, and `stabilization` was missing.
+- I removed the old copies and added the sound setting's "off" default to `constants.ts`, since it was only in the old one.
+- `main` deleted no whole files, and I found nothing else restored in the diff against `main`.
+
+I also tidied how `useVideoEditor.ts` loads the saved sound preference, without changing what it does.
+
+**Things I left alone:**
+- **`CLAUDE.md`:** the commit before mine (`ad24ece`) deletes it, but `main` still has it. Merging this branch would remove it from `main`, so check that's intended.
+- **Sound preference gets reset:** clicking "New" or "Reset all settings" turns the sound off and saves that, so users have to switch it on again.
+- **Sound plays when switched on after an export:** ticking the box while a finished export is still showing plays the sound straight away.

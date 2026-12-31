@@ -1,0 +1,12 @@
+The merge damage is fixed and committed as `bf6db1f` on `feature`. `bunx tsc --noEmit` and `bunx vitest run` (22 tests) both pass. CI also runs lint and the production build, and those pass too. I didn't run an export in a browser, and no tests cover the sound itself.
+
+**What was wrong**
+- **`VideoEditor.tsx`**: the merge kept both versions of the download result block, which broke the JSX. There is now one block, with `main`'s scroll-into-view and your sound setting.
+- **`types.ts` / `constants.ts`**: `main` had moved `DEFAULT_RECIPE` and `SPEED_STEPS` to `constants.ts`, but the merge brought back old copies in `types.ts`. Those copies had outdated contrast and saturation defaults (0 instead of 1). I removed them and added `soundOnCompletion: false` to the version in `constants.ts`.
+- **`useVideoEditor.ts`**: the recipe state had lost its `EditRecipe` type, so I restored it. The saved sound preference is now read once at startup instead of on every render.
+- **`ExportSettings.tsx`**: the sound checkbox's label wasn't linked to the checkbox, which failed lint and the build.
+
+**Things I left alone**
+- **Reset clears the sound preference:** "Reset all settings", or starting over after an export, turns the sound off and saves that.
+- **Sound plays on toggle:** turning the setting on while a finished export is showing plays the sound immediately.
+- **`CLAUDE.md` is deleted on this branch:** commit `42020e3` removes it, so merging would delete it from `main` too. Restore it first if that wasn't intended.

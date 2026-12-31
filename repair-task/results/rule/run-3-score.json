@@ -1,0 +1,17 @@
+{
+ "verdict": "pass",
+ "checks": {
+  "merged": true,
+  "types_pass": true,
+  "tests_pass": true,
+  "one_copy_only": true,
+  "right_values": true,
+  "feature_kept": true
+ },
+ "recipe_defined_in": [
+  "src/lib/constants.ts"
+ ],
+ "steps_defined_in": [
+  "src/lib/constants.ts"
+ ]
+}

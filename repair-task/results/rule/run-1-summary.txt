@@ -1,0 +1,13 @@
+CI's two checks are fixed: `bunx tsc --noEmit` is clean and `bunx vitest run` passes all 22 tests. The fix is committed on `feature` as `903522e`, not pushed. No test covers the sound, and I didn't run the app to hear it play.
+
+**What broke:** the merge kept both versions of the export result block in `VideoEditor.tsx`, leaving an unclosed `<div>`. I merged them into one that keeps `main`'s scroll-to-result behaviour and passes the sound setting.
+
+**What the merge brought back:** `SPEED_STEPS` and `DEFAULT_RECIPE` in `src/lib/types.ts`. `main` had deleted them in #539 so that `constants.ts` is the only source.
+- The revived `DEFAULT_RECIPE` was also out of date, with contrast and saturation at 0 instead of 1.
+- I removed both and put the feature's `soundOnCompletion: false` default in `constants.ts`.
+- I compared the whole branch against `main` and found nothing else revived.
+
+**Things I left alone:**
+- **Sound setting gets reset:** "Reset all settings" and starting over after an export both turn the sound off, and that is saved too. If it's meant to be a lasting preference, it should survive resets.
+- **Sound can play late:** ticking the box while a finished export is on screen plays the sound straight away.
+- **`CLAUDE.md`:** the latest commit before mine (`905be21`) deletes it, but `main` still has it. Merging this branch would remove it from `main`, so check that's intended.

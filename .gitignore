@@ -1,0 +1,4 @@
+.cache/
+# Raw agent output can contain private details from your computer.
+*-agent.json
+*-agent.err

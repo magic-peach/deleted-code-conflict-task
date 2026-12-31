@@ -1,0 +1,11 @@
+CI should be green again: `bunx tsc --noEmit` is clean and `bunx vitest run` passes all 22 tests. The fix is committed on `feature` as `ffc6796`, not pushed. I haven't run the app in a browser, and no test covers the sound, so do one quick export with it switched on.
+
+**What was broken**
+- **`VideoEditor.tsx`:** the merge kept both versions of the download result block, which left an unclosed `<div>`. There is now one block, with main's scroll-to-result and your `soundOnCompletion` setting.
+- **`types.ts` and `constants.ts`:** main had moved `DEFAULT_RECIPE` and `SPEED_STEPS` to `constants.ts`, but the merge brought the old copies back in `types.ts`. I removed those copies, which were unused and had outdated contrast and saturation values. I then added `soundOnCompletion: false` to the real defaults. The syntax error had been hiding this second problem.
+
+**Things I noticed but left alone**
+- Turning the sound on while a finished export is still showing plays it immediately, because the effect in `DownloadResult.tsx` runs whenever the setting changes.
+- "Reset all settings" and starting over after an export both turn the sound off, and that overwrites the saved preference too.
+- The "Sound on completion" label isn't linked to its checkbox, so clicking the text does nothing and screen readers won't announce it.
+- The branch deletes `CLAUDE.md` (commit `9b17747`), so merging it will remove that file from main. Check that's intended.

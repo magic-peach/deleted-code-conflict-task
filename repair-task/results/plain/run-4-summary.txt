@@ -1,0 +1,12 @@
+CI should be green again: `bunx tsc --noEmit` and `bunx vitest run` (22 tests) both pass, and the fix is committed on `feature` as `0446443`. I didn't run the app in a browser, and no test covers the sound, so do one quick export with the option on to confirm it plays.
+
+The merge from `main` had been resolved badly in two places:
+
+- **`VideoEditor.tsx`**: this is what broke the type check. Both versions of the download result block had been kept, leaving an unclosed `<div>`. There's now one block, with `main`'s scroll-to-result behaviour and your sound setting.
+- **`types.ts` and `constants.ts`**: `main` had moved the default settings into `constants.ts`, but the merge brought the old copy back in `types.ts`. That copy also had outdated contrast and saturation defaults (0 instead of 1). I removed it and added `soundOnCompletion: false` to the defaults in `constants.ts`.
+
+I left these existing behaviours in the sound feature alone:
+
+- **Reset turns the sound off for good:** "Reset all settings", or resetting after an export, also overwrites the saved sound preference. If it's meant to persist, the resets should keep it.
+- **The sound can play again:** it's triggered whenever the option is on while a finished export is showing. Ticking the box at that point plays it straight away.
+- **The checkbox label isn't linked to its checkbox:** clicking the text does nothing, and screen readers won't announce the name.

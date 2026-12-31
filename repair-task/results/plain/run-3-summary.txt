@@ -1,0 +1,15 @@
+`bunx tsc --noEmit` and `bunx vitest run` (22 tests) both pass now, and the fix is committed on `feature` as `10bc259`. No test covers the sound feature, and I didn't run the app or do a real export. I only checked by reading the code that the setting still reaches the player.
+
+The failures came from the merge of `main`:
+
+- **`VideoEditor.tsx`**: the merge kept both versions of the "export done" block, which left an unclosed `<div>` and would have shown the result panel twice. There is now one block, with `main`'s scroll-to-result and your sound setting.
+- **`types.ts`**: the merge brought back `SPEED_STEPS` and `DEFAULT_RECIPE`, which `main` had moved to `constants.ts`. The old copies were out of date (contrast and saturation at 0 instead of 1, no `stabilization`), so I removed them.
+- **`constants.ts`**: `DEFAULT_RECIPE` was missing `soundOnCompletion`, so I added it, off by default.
+- **`useVideoEditor.ts`**: I gave the recipe state an explicit `EditRecipe` type and fixed the indentation.
+
+I noticed two things in the original feature and left them alone:
+
+- **The sound preference gets lost:** clicking "New" or "Reset all settings" turns the sound off and saves that. Anyone who clicks "New" after an export has to turn it back on, even though the setting is meant to be remembered. If you don't want that, the fix is to keep `soundOnCompletion` when resetting.
+- **The sound can play at the wrong time:** ticking the checkbox while a finished export is on screen plays the sound straight away.
+
+The branch also deletes `CLAUDE.md` (commit `4b401f6`), so merging it will remove that file from `main`. Check that's intended.

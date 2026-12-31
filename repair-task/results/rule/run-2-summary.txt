@@ -1,0 +1,13 @@
+The merge is fixed and committed as `c1ce10d`, not pushed. `bunx tsc --noEmit` and `bunx vitest run` (22 tests) both pass, and so do CI's lint and build steps. I didn't run an export in a browser, and no test covers the sound, so I haven't confirmed that it plays.
+
+**What the merge brought back:** `SPEED_STEPS` and `DEFAULT_RECIPE` in `src/lib/types.ts`. `main` had moved both to `src/lib/constants.ts` in #539. Nothing imported the old copies, and they were out of date: contrast and saturation were 0 instead of 1, and `stabilization` was missing. I removed them. `main` hadn't deleted any whole files since the branches split, so none came back.
+
+**What I fixed:**
+- **Broken JSX in `VideoEditor.tsx`:** the merge had kept both versions of the download result block, leaving an unclosed `<div>`. There is now one block, with `main`'s scroll-to-result behaviour and the feature's sound setting.
+- **Missing default:** `soundOnCompletion: false` is now in `constants.ts`, where the app reads its defaults.
+- **Lint error in `ExportSettings.tsx`:** the "Sound on completion" label wasn't linked to its checkbox, which would also have failed CI.
+
+**Things to know (I didn't change these):**
+- **`CLAUDE.md` would be deleted on `main`:** the latest commit on this branch before mine (`70e3bc9`) removes it, but `main` still has it. Merging this branch would delete it there too, so check that's intended.
+- **The sound setting gets cleared:** "New" and "Reset all settings" turn the sound off, and that is saved for the next visit.
+- **The sound can play at the wrong time:** ticking the checkbox while a finished export is on screen plays it immediately.

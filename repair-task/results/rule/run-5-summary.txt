@@ -1,0 +1,13 @@
+The merge is repaired and committed on `feature` as `a136415`. `bunx tsc --noEmit` is clean and `bunx vitest run` passes (22 tests). No test covers the sound feature, and I didn't try it in a browser.
+
+**What broke CI:** the merge kept both versions of the download-result block in `VideoEditor.tsx`, which left an unclosed `<div>`. I combined them, so it has `main`'s scroll-to-result behaviour and your sound setting.
+
+**What the merge brought back:** yes, `main` had deleted something that returned. `DEFAULT_RECIPE` and `SPEED_STEPS` were back in `src/lib/types.ts`, although `main` had moved them to `src/lib/constants.ts` (#539).
+- The returned copy was out of date: contrast and saturation were 0 instead of `main`'s corrected 1, and `stabilization` was missing.
+- I removed it and added `soundOnCompletion: false` to the defaults in `constants.ts`.
+- I compared the rest of the branch's source with `main`, and nothing else deleted there has come back.
+
+**Things I left alone:**
+- **`CLAUDE.md`:** the latest commit before mine (`1970c7d`) deletes it, but `main` still has it. Merging this branch would delete it there too, so check that's intended.
+- **Sound setting gets cleared:** "Reset all settings" and starting over after an export both turn the sound off, and that is saved. If it's meant to be a lasting preference, that needs a small change.
+- **Sound plays on toggle:** ticking the sound checkbox while a finished export is on screen plays the sound immediately.
